@@ -2,3 +2,4 @@
 zig-out/
 scratch.zig
 inputs/*real_input.txt
+todo.md

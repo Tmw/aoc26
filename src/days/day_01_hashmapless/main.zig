@@ -11,9 +11,9 @@ const Item = struct {
 pub fn solve(
     init: std.process.Init,
     reader: *Io.Reader,
-    writer: *Io.Writer,
+    _: *Io.Writer,
+    reporter: *aoc.Reporter,
 ) !void {
-    const start = std.Io.Timestamp.now(init.io, .awake);
     var lines: std.ArrayList(u64) = .empty;
     defer lines.deinit(init.gpa);
     while (try reader.takeDelimiter('\n')) |line| {
@@ -51,13 +51,8 @@ pub fn solve(
         count = 1;
     }
 
-    const end = std.Io.Timestamp.now(init.io, .awake);
-
-    // multiply the counts
-    try writer.print("result A: {any}\n", .{product(top_items.all())});
-    try writer.print("result B: {any}\n", .{product(bottom_items.all())});
-    try writer.print("stuff took {f}\n", .{start.durationTo(end)});
-    try writer.flush();
+    reporter.answerPartOne(product(top_items.all()));
+    reporter.answerPartTwo(product(bottom_items.all()));
 }
 
 fn product(items: []const Item) u64 {

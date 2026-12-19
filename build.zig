@@ -47,6 +47,7 @@ pub fn build(b: *std.Build) void {
                 .optimize = optimize,
                 .imports = &.{
                     .{ .name = "day", .module = day_module },
+                    .{ .name = "aoc", .module = aoc },
                 },
             }),
         });
