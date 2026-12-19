@@ -1,20 +1,24 @@
 const std = @import("std");
+const aoc = @import("aoc");
 const Io = std.Io;
+const Top = aoc.Collections.Top;
 
 const Item = struct {
     identifier: u64,
     count: u64,
 };
 
-pub fn main(init: std.process.Init) !void {
-    var inbuff: [1024]u8 = undefined;
-    var file_reader: Io.File.Reader = .init(.stdin(), init.io, &inbuff);
-    const rdr = &file_reader.interface;
+pub fn solve(
+    init: std.process.Init,
+    reader: *Io.Reader,
+    writer: *Io.Writer,
+) !void {
     var map: std.AutoHashMap(u64, u64) = .init(init.gpa);
     defer map.deinit();
 
+    const start = std.Io.Timestamp.now(init.io, .awake);
     // turn into map with item => occurances
-    while (try rdr.takeDelimiter('\n')) |line| {
+    while (try reader.takeDelimiter('\n')) |line| {
         const item = try std.fmt.parseInt(u64, line, 10);
         const count = map.get(item) orelse 0;
         try map.put(item, count + 1);
@@ -34,22 +38,20 @@ pub fn main(init: std.process.Init) !void {
 
     // sort results by count
     std.mem.sort(Item, list.items, {}, lessThan);
+    const end = std.Io.Timestamp.now(init.io, .awake);
 
     // multiply the counts
     const n = @min(3, list.items.len);
     const top_items = list.items[0..n];
     const bottom_items = list.items[list.items.len - n ..];
 
-    var outbuff: [1024]u8 = undefined;
-    var file_writer: Io.File.Writer = .init(.stdout(), init.io, &outbuff);
-    const writer = &file_writer.interface;
-
     try writer.print("result A: {any}\n", .{product(top_items)});
     try writer.print("result B: {any}\n", .{product(bottom_items)});
+    try writer.print("stuff took {f}\n", .{start.durationTo(end)});
     try writer.flush();
 }
 
-fn product(items: []Item) u64 {
+fn product(items: []const Item) u64 {
     var total: u64 = 1;
     for (items) |item| {
         total *= item.identifier;
