@@ -28,27 +28,27 @@ pub fn solve(
     var top_items: Top3 = .empty;
     var bottom_items: Bottom3 = .empty;
 
-    var prev: ?u64 = null;
-    var count: u64 = 0;
-    // TODO(improvement): We could rewrite this using std.mem.window.
-    for (lines.items) |line| {
-        if (prev) |previous| {
-            if (previous == line) {
-                count += 1;
-                continue;
-            }
+    var count: u64 = 1;
+    var iter = std.mem.window(u64, lines.items, 2, 1);
 
-            const item: Item = .{
-                .identifier = prev.?,
-                .count = count,
-            };
+    while (iter.next()) |pair| {
+        const prev = pair[0];
+        const line = pair[1];
 
-            _ = top_items.insert(item);
-            _ = bottom_items.insert(item);
+        if (prev == line and iter.index != null) {
+            count += 1;
+            continue;
         }
 
-        prev = line;
-        count += 1;
+        const item: Item = .{
+            .identifier = prev,
+            .count = count,
+        };
+
+        _ = top_items.insert(item);
+        _ = bottom_items.insert(item);
+
+        count = 1;
     }
 
     const end = std.Io.Timestamp.now(init.io, .awake);
