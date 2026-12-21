@@ -8,6 +8,7 @@ const Day = struct {
 const days = [_]Day{
     .{ .executable_name = "day-01", .module_name = "day_01" },
     .{ .executable_name = "day-01-hashmapless", .module_name = "day_01_hashmapless" },
+    .{ .executable_name = "day-02", .module_name = "day_02" },
 };
 
 pub fn build(b: *std.Build) void {
@@ -66,5 +67,11 @@ pub fn build(b: *std.Build) void {
 
         const run_exe_tests = b.addRunArtifact(exe_tests);
         test_step.dependOn(&run_exe_tests.step);
+
+        const day_tests = b.addTest(.{
+            .root_module = day_module,
+        });
+        const run_day_tests = b.addRunArtifact(day_tests);
+        test_step.dependOn(&run_day_tests.step);
     }
 }
