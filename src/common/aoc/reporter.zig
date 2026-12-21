@@ -6,12 +6,10 @@ pub const Reporter = struct {
     const Self = @This();
 
     io: std.Io = undefined,
-    timerStart: Timestamp = undefined,
+    timerStart: Timestamp,
 
-    partOne: usize = undefined,
-    partOneAfter: Timestamp = undefined,
-    partTwo: usize = undefined,
-    partTwoAfter: Timestamp = undefined,
+    partOne: ?usize = null,
+    partTwo: ?usize = null,
 
     pub fn init(io: std.Io) Self {
         return Self{
@@ -30,8 +28,12 @@ pub const Reporter = struct {
 
     pub fn print(self: *Self, writer: *Writer) !void {
         const end = Timestamp.now(self.io, .awake);
-        try writer.print("Result part A: {d}\n", .{self.partOne});
-        try writer.print("Result part B: {d}\n", .{self.partTwo});
+        if (self.partOne) |partOne| {
+            try writer.print("Result part A: {d}\n", .{partOne});
+        }
+        if (self.partTwo) |partTwo| {
+            try writer.print("Result part B: {d}\n", .{partTwo});
+        }
         try writer.print("Took {f}\n", .{self.timerStart.durationTo(end)});
         try writer.flush();
     }
