@@ -1,5 +1,5 @@
 .zig-cache/
 zig-out/
 scratch.zig
-inputs/*real_input.txt
+inputs/*.real.txt
 todo.md
