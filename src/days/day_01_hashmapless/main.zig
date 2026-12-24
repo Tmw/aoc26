@@ -10,13 +10,12 @@ const Item = struct {
 
 pub fn solve(
     init: std.process.Init,
-    reader: *Io.Reader,
-    _: *Io.Writer,
+    reader: *Io.File.Reader,
     reporter: *aoc.Reporter,
 ) !void {
     var lines: std.ArrayList(u64) = .empty;
     defer lines.deinit(init.gpa);
-    while (try reader.takeDelimiter('\n')) |line| {
+    while (try reader.interface.takeDelimiter('\n')) |line| {
         const parsed = try std.fmt.parseInt(u64, line, 10);
         try lines.append(init.gpa, parsed);
     }

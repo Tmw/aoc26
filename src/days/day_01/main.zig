@@ -10,15 +10,14 @@ const Item = struct {
 
 pub fn solve(
     init: std.process.Init,
-    reader: *Io.Reader,
-    _: *Io.Writer,
+    reader: *Io.File.Reader,
     reporter: *aoc.Reporter,
 ) !void {
     var map: std.AutoHashMap(u64, u64) = .init(init.gpa);
     defer map.deinit();
 
     // turn into map with item => occurances
-    while (try reader.takeDelimiter('\n')) |line| {
+    while (try reader.interface.takeDelimiter('\n')) |line| {
         const item = try std.fmt.parseInt(u64, line, 10);
         const count = map.get(item) orelse 0;
         try map.put(item, count + 1);
